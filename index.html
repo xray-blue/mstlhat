@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان المصطلحات الطبية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00b894;   /* Green */
+            --secondary: #0984e3; /* Blue */
+            --accent: #fdcb6e;
+            --wrong: #d63031;     /* Red */
+            --bg-grad-1: #dfe6e9;
+            --bg-grad-2: #ffffff;
+            --glass: rgba(255, 255, 255, 0.95);
+            --shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            width: 100%;
+            max-width: 750px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.8);
+            overflow: hidden;
+            transition: height 0.3s ease;
+        }
+
+        .medical-icon {
+            font-size: 5rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+        }
+
+        h1 {
+            color: var(--secondary);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        .subtitle {
+            color: #636e72;
+            margin-bottom: 35px;
+            font-size: 1.1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.3rem;
+            border: 3px solid #dfe6e9;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            outline: none;
+            background: #fdfdfd;
+            color: #2d3436;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 6px rgba(9, 132, 227, 0.1);
+            transform: scale(1.02);
+        }
+
+        .btn-main {
+            background: linear-gradient(45deg, var(--secondary), #74b9ff);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(9, 132, 227, 0.4);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(9, 132, 227, 0.5);
+            background: linear-gradient(45deg, #0984e3, #00b894);
+        }
+
+        /* Quiz Area */
+        .quiz-area { display: none; width: 100%; }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #dfe6e9;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        /* تنسيق رأس السؤال */
+        .question-box {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2d3436;
+            margin-bottom: 35px;
+            line-height: 1.7;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #e3f2fd;
+            border-right: 8px solid var(--secondary);
+            text-align: right;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .question-box::before {
+            content: '?';
+            position: absolute;
+            top: -20px;
+            left: -10px;
+            font-size: 5rem;
+            color: rgba(9, 132, 227, 0.1);
+            font-weight: 900;
+            pointer-events: none;
+        }
+
+        /* تنسيق الخيارات الملونة */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #f1f2f6;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: right;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 5px; height: 100%;
+            background: #dfe6e9;
+            transition: background 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: var(--secondary);
+            background: #f0fbff;
+            transform: scale(1.03) translateX(-5px);
+            box-shadow: 0 8px 20px rgba(9, 132, 227, 0.15);
+        }
+
+        .option-card:hover::before {
+            background: var(--secondary);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+            border-radius: 30px;
+        }
+
+        .overlay.active { opacity: 1; pointer-events: all; }
+
+        .big-emoji { font-size: 7rem; margin-bottom: 20px; display: block; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback-msg {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .feedback-money {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: 900;
+            padding: 10px 30px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        
+        .feedback-money.plus { color: #fff; background: var(--primary); box-shadow: 0 10px 20px rgba(0,184,148,0.3); }
+        .feedback-money.minus { color: #fff; background: var(--wrong); box-shadow: 0 10px 20px rgba(214,48,49,0.3); }
+
+        /* Result Screen */
+        .result-area {
+            display: none;
+            animation: slideUp 0.6s ease;
+        }
+
+        .score-circle {
+            width: 220px;
+            height: 220px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 30px auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            position: relative;
+            transition: background 0.3s;
+            border: 8px solid #fff;
+        }
+        
+        .score-circle.debt { background: var(--wrong); }
+        .score-circle.rich { background: linear-gradient(135deg, #00b894, #00cec9); }
+
+        .final-msg-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 20px;
+            border: 3px dashed var(--secondary);
+            margin: 25px 0;
+            font-size: 1.2rem;
+            color: #2d3436;
+            text-align: center;
+            line-height: 1.8;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .result-image {
+            display: none;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid var(--primary);
+            margin: 20px auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: popIn 0.8s ease;
+        }
+
+        .error-text {
+            color: var(--wrong);
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            font-size: 1rem;
+            background: #ffeaea;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ffcccc;
+        }
+
+        /* تنسيق الرصيد أثناء اللعب */
+        .balance-positive { 
+            color: #00b894; 
+            font-size: 1.8rem; 
+            font-weight: 900; 
+            text-shadow: 0 2px 10px rgba(0,184,148,0.2);
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .balance-negative { 
+            color: #d63031; 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            display: inline-block;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+            .question-box { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Start Screen -->
+    <div id="startScreen">
+        <div class="medical-icon">💰🏥</div>
+        <h1>امتحان الطبيب المالي</h1>
+        <p class="subtitle">120 سؤال | صح +1000 د.ع | خطأ -1000 د.ع</p>
+        
+        <input type="text" id="nameInput" placeholder="اسم الطبيب / الطالبة هنا..." autocomplete="off">
+        <button class="btn-main" onclick="validateAndStart()">ابدأ الكسب</button>
+        <div id="errorMsg" class="error-text"></div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizArea" class="quiz-area">
+        <div class="progress-container">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #636e72; font-size: 1.1rem; font-weight: bold;">
+            <span>السؤال <span id="qNum">1</span> / 120</span>
+            <div>
+                الرصيد: <span id="currentBalance">0</span>
+            </div>
+        </div>
+        <div class="question-box" id="questionText">جاري التحميل...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultArea" class="result-area">
+        <h2 id="resultName" style="color: var(--secondary); font-size: 1.8rem;">الاسم</h2>
+        <p style="font-size: 1.2rem; color: #636e72;">الرصيد النهائي</p>
+        <div class="score-circle" id="resultScoreCircle">
+            <span id="resultScore">0</span>
+            <span style="font-size: 1.2rem; font-weight: normal; margin-top: 5px;">د.ع</span>
+        </div>
+        
+        <!-- الصورة -->
+        <img id="resultImage" class="result-image" src="" alt="Noor Al-Zahir">
+        
+        <div class="final-msg-box" id="resultMessage">رسالة</div>
+        <button class="btn-main" onclick="location.reload()">حاول مجدداً</button>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div id="overlay" class="overlay">
+        <span class="big-emoji" id="overlayEmoji">🤣</span>
+        <div class="feedback-msg" id="overlayText">رسالة</div>
+        <div class="feedback-money" id="overlayMoney"></div>
+        <button class="btn-main" onclick="nextQuestion()">التالي</button>
+    </div>
+</div>
+
+<script>
+    // --- 1. الأسئلة ---
+    // ////////////////////////////////////////////////////////
+    // الصق كود الأسئلة (120 سؤال) هنا بالكامل //
+    // ////////////////////////////////////////////////////////
+    const questions = [
+        // Section 1: General Medical Terminology (1-20)
+        { q: "What is medical terminology?", options: ["A type of surgery", "A professional language used in healthcare", "A medical device", "A diagnostic test"], correct: 1 },
+        { q: "Medical terminology helps healthcare workers to:", options: ["Confuse patients", "Communicate efficiently", "Avoid documentation", "Replace diagnosis"], correct: 1 },
+        { q: "Many medical terms are borrowed from:", options: ["Latin only", "Greek only", "Ordinary English words", "Arabic only"], correct: 2 }, 
+        { q: "A medical word may contain:", options: ["Only a prefix", "Only a suffix", "Word root, prefix, suffix, combining form", "Numbers only"], correct: 2 },
+        { q: "The prefix 'anti-' means:", options: ["Self", "Against", "Without", "Toward"], correct: 1 },
+        { q: "The prefix 'bi-' means:", options: ["One", "Three", "Two", "Many"], correct: 2 },
+        { q: "The prefix 'aut(o)-' means:", options: ["Self", "Against", "Up", "Without"], correct: 0 },
+        { q: "The prefix 'ad-' means:", options: ["Without", "Toward", "Against", "Self"], correct: 1 },
+        { q: "The prefix 'an-' means:", options: ["Without", "Two", "Pain", "Condition"], correct: 0 },
+        { q: "The suffix '-algia' means:", options: ["Condition", "Pain", "Pertaining to", "Without"], correct: 1 },
+        { q: "The suffix '-ia' means:", options: ["Pain", "Pertaining to", "Condition", "Self"], correct: 2 },
+        { q: "The suffix '-al' means:", options: ["Pain", "Pertaining to", "Condition", "Without"], correct: 1 },
+        { q: "The suffix '-ar' means:", options: ["Pertaining to", "Two", "Pain", "Self"], correct: 0 },
+        { q: "The suffix '-ary' means:", options: ["Against", "Pertaining to", "Condition", "Pain"], correct: 1 },
+        { q: "Medical terminology ensures:", options: ["Misunderstanding", "Incomplete diagnosis", "Mutual understanding", "Less communication"], correct: 2 },
+        { q: "Word root usually indicates:", options: ["The main meaning of the word", "The number", "The direction", "The condition only"], correct: 0 },
+        { q: "Documentation in healthcare becomes easier because:", options: ["Terms are complex", "Terms are frequently used", "Terms are long", "Terms are rare"], correct: 1 },
+        { q: "The combining form connects:", options: ["Two prefixes", "Root and suffix", "Two suffixes", "Two sentences"], correct: 1 },
+        { q: "The prefix 'ana-' means:", options: ["Down", "Up", "Pain", "Two"], correct: 1 },
+        { q: "The professional language of healing refers to:", options: ["Biology", "Chemistry", "Medical terminology", "Anatomy only"], correct: 2 },
+
+        // Section 2: Cardiovascular System (21-40)
+        { q: "The cardiovascular system is responsible for:", options: ["Digestion", "Blood circulation", "Respiration only", "Hormone secretion"], correct: 1 },
+        { q: "The main components of the cardiovascular system are:", options: ["Brain and nerves", "Lungs and bronchi", "Heart, blood vessels, blood", "Liver and kidney"], correct: 2 },
+        { q: "The atrium is:", options: ["Lower chamber of the heart", "Upper chamber of the heart", "Blood vessel", "Valve"], correct: 1 },
+        { q: "The ventricle is:", options: ["Upper chamber", "Lower chamber", "Artery", "Vein"], correct: 1 },
+        { q: "The right atrium receives:", options: ["Oxygenated blood", "Deoxygenated blood", "Nutrients only", "Hormones"], correct: 1 },
+        { q: "The left ventricle pumps:", options: ["Deoxygenated blood", "Waste products", "Oxygenated blood", "Carbon dioxide only"], correct: 2 },
+        { q: "Blood pressure is:", options: ["Heart rate", "Force on vessels", "Blood volume", "Oxygen level"], correct: 1 },
+        { q: "Systolic refers to:", options: ["Relaxation", "Contraction", "Enlargement", "Narrowing"], correct: 1 },
+        { q: "Diastolic refers to:", options: ["Contraction", "Relaxation", "Inflammation", "Infection"], correct: 1 },
+        { q: "Hypertension means:", options: ["Low blood pressure", "High blood pressure", "Slow heart rate", "Fast heart rate"], correct: 1 },
+        { q: "Hypotension means:", options: ["High BP", "Low BP", "Fast pulse", "Heart enlargement"], correct: 1 },
+        { q: "Ischemia means:", options: ["Increased blood flow", "Reduced blood flow", "Heart enlargement", "Blood infection"], correct: 1 },
+        { q: "The prefix 'brady-' means:", options: ["Fast", "Slow", "High", "Low"], correct: 1 },
+        { q: "The prefix 'tachy-' means:", options: ["Slow", "Fast", "Low", "Narrow"], correct: 1 },
+        { q: "The suffix '-itis' means:", options: ["Disease", "Enlargement", "Inflammation", "Narrowing"], correct: 2 },
+        { q: "The suffix '-megaly' means:", options: ["Narrowing", "Enlargement", "Study", "Image"], correct: 1 },
+        { q: "Cardiomegaly means:", options: ["Small heart", "Enlarged heart", "Inflamed heart", "Narrow heart"], correct: 1 },
+        { q: "Angiography is:", options: ["Study of heart", "Imaging of vessels", "Heart enlargement", "Blood test"], correct: 1 },
+        { q: "Artery carries blood:", options: ["To the heart", "Away from the heart", "Inside lungs only", "Inside veins"], correct: 1 },
+        { q: "Vein carries blood:", options: ["Away from heart", "To the heart", "To lungs only", "To arteries"], correct: 1 },
+
+        // Section 3: Respiratory System (41-60)
+        { q: "The respiratory system is responsible for:", options: ["Digestion", "Breathing", "Blood circulation", "Hormone secretion"], correct: 1 },
+        { q: "The main function of the respiratory system is:", options: ["Oxygen intake and CO2 removal", "Pumping blood", "Producing hormones", "Filtering waste"], correct: 0 },
+        { q: "Gas exchange occurs in the:", options: ["Trachea", "Bronchi", "Alveoli", "Larynx"], correct: 2 },
+        { q: "The right lung has:", options: ["2 lobes", "3 lobes", "4 lobes", "1 lobe"], correct: 1 },
+        { q: "The left lung has:", options: ["3 lobes", "4 lobes", "2 lobes", "1 lobe"], correct: 2 },
+        { q: "Dyspnea means:", options: ["Normal breathing", "Stop breathing", "Shortness of breath", "Deep breathing"], correct: 2 },
+        { q: "Apnea means:", options: ["Fast breathing", "Stop breathing", "Slow breathing", "Chest pain"], correct: 1 },
+        { q: "Pneumonia is:", options: ["Tumor", "Inflammation of lungs", "Chest pain", "Blood disease"], correct: 1 },
+        { q: "Bronchitis is:", options: ["Lung tumor", "Inflammation of bronchi", "Oxygen deficiency", "Pleural air"], correct: 1 },
+        { q: "The prefix 'pneumo-' means:", options: ["Chest", "Bronchus", "Lung/air", "Tumor"], correct: 2 },
+        { q: "The suffix '-itis' means:", options: ["Tumor", "Disease", "Inflammation", "Air"], correct: 2 },
+        { q: "The suffix '-oma' means:", options: ["Tumor", "Disease", "Inflammation", "Chest"], correct: 0 },
+        { q: "Hypoxia means:", options: ["High oxygen", "Low oxygen", "High CO2", "Lung tumor"], correct: 1 },
+        { q: "Pneumothorax means:", options: ["Blood in chest", "Air in pleural cavity", "Tumor in lung", "Inflammation of bronchi"], correct: 1 },
+        { q: "Hemothorax means:", options: ["Air in chest", "Blood in chest", "Low oxygen", "Lung infection"], correct: 1 },
+        { q: "Thoraco- refers to:", options: ["Lung", "Bronchus", "Chest", "Air"], correct: 2 },
+        { q: "Broncho- refers to:", options: ["Bronchus", "Lung", "Chest", "CO2"], correct: 0 },
+        { q: "Pulmonology is the study of:", options: ["Heart", "Blood", "Lung diseases", "Brain"], correct: 2 },
+        { q: "Inspiration means:", options: ["Exhalation", "Inhalation", "Stop breathing", "Chest pain"], correct: 1 },
+        { q: "Expiration means:", options: ["Inhalation", "Stop breathing", "Exhalation", "Tumor"], correct: 2 },
+
+        // Section 4: Gastrointestinal System (61-80)
+        { q: "The gastrointestinal system is responsible for:", options: ["Breathing", "Blood circulation", "Digestion and absorption", "Hormone secretion"], correct: 2 },
+        { q: "Gastro- refers to:", options: ["Intestine", "Liver", "Stomach", "Gallbladder"], correct: 2 },
+        { q: "Entero- refers to:", options: ["Liver", "Intestine", "Stomach", "Pancreas"], correct: 1 },
+        { q: "Hepato- refers to:", options: ["Liver", "Gallbladder", "Spleen", "Colon"], correct: 0 },
+        { q: "The suffix '-itis' means:", options: ["Tumor", "Removal", "Inflammation", "Enlargement"], correct: 2 },
+        { q: "The suffix '-ectomy' means:", options: ["Repair", "Removal", "Disease", "Narrowing"], correct: 1 },
+        { q: "Gastritis means:", options: ["Stomach tumor", "Stomach enlargement", "Inflammation of stomach", "Removal of stomach"], correct: 2 },
+        { q: "Hepatitis is:", options: ["Liver enlargement", "Inflammation of liver", "Gallbladder tumor", "Colon disease"], correct: 1 },
+        { q: "Appendicitis is inflammation of:", options: ["Liver", "Stomach", "Appendix", "Colon"], correct: 2 },
+        { q: "Cholecystectomy means:", options: ["Gallbladder inflammation", "Gallbladder removal", "Liver enlargement", "Colon repair"], correct: 1 },
+        { q: "Hepatomegaly means:", options: ["Liver removal", "Liver tumor", "Liver enlargement", "Liver narrowing"], correct: 2 },
+        { q: "Colitis means:", options: ["Colon inflammation", "Stomach repair", "Intestine tumor", "Liver disease"], correct: 0 },
+        { q: "The suffix '-rrhea' means:", options: ["Narrowing", "Discharge", "Repair", "Enlargement"], correct: 1 },
+        { q: "Obstruction means:", options: ["Narrowing", "Inflammation", "Blockage", "Enlargement"], correct: 2 },
+        { q: "Perforation means:", options: ["Wall thickening", "Hole formation", "Enlargement", "Repair"], correct: 1 },
+        { q: "Ileus refers to:", options: ["Bowel paralysis", "Liver tumor", "Gallbladder inflammation", "Stomach repair"], correct: 0 },
+        { q: "Hernia means:", options: ["Twisting of bowel", "Bowel paralysis", "Organ protrusion", "Inflammation"], correct: 2 },
+        { q: "Volvulus means:", options: ["Twisting of intestine", "Liver enlargement", "Gallbladder removal", "Tumor"], correct: 0 },
+        { q: "Intussusception is:", options: ["Bowel twisting", "Bowel telescoping", "Liver disease", "Colon tumor"], correct: 1 },
+        { q: "Gastroplasty means:", options: ["Removal of stomach", "Repair of stomach", "Inflammation of stomach", "Enlargement of stomach"], correct: 1 },
+
+        // Section 5: Urinary System (81-100)
+        { q: "The urinary system is responsible for:", options: ["Breathing", "Blood circulation", "Urine formation and excretion", "Digestion"], correct: 2 },
+        { q: "The urinary system helps maintain:", options: ["Oxygen level", "Fluid balance", "Heart rate", "Blood pressure only"], correct: 1 },
+        { q: "The main organ that forms urine is:", options: ["Bladder", "Ureter", "Kidney", "Urethra"], correct: 2 },
+        { q: "Hematuria means:", options: ["Painful urination", "Blood in urine", "Frequent urination", "Kidney stone"], correct: 1 },
+        { q: "Dysuria means:", options: ["Blood in urine", "Kidney failure", "Pain during urination", "Increased urination"], correct: 2 },
+        { q: "Polyuria means:", options: ["Decreased urination", "Increased urination", "Blood in urine", "Stone in kidney"], correct: 1 },
+        { q: "Renal stone refers to:", options: ["Kidney tumor", "Kidney infection", "Kidney stone", "Bladder cyst"], correct: 2 },
+        { q: "Hydronephrosis means:", options: ["Kidney enlargement due to fluid", "Kidney removal", "Bladder infection", "Blood in urine"], correct: 0 },
+        { q: "UTI stands for:", options: ["Urinary tract infection", "Urinary tumor", "Ureter inflammation", "Urine test"], correct: 0 },
+        { q: "Nephro- refers to:", options: ["Bladder", "Kidney", "Urine", "Pelvis"], correct: 1 },
+        { q: "Cysto- refers to:", options: ["Kidney", "Urine", "Bladder", "Ureter"], correct: 2 },
+        { q: "Pyelo- refers to:", options: ["Bladder", "Urethra", "Renal pelvis", "Kidney stone"], correct: 2 },
+        { q: "The suffix '-uria' means:", options: ["Inflammation", "Disease", "Urine condition", "Removal"], correct: 2 },
+        { q: "Nephritis means:", options: ["Kidney removal", "Kidney inflammation", "Bladder disease", "Urine condition"], correct: 1 },
+        { q: "Cystitis means:", options: ["Kidney tumor", "Bladder inflammation", "Kidney failure", "Urine obstruction"], correct: 1 },
+        { q: "Nephrectomy means:", options: ["Kidney inflammation", "Kidney removal", "Bladder repair", "Urine infection"], correct: 1 },
+        { q: "Obstruction means:", options: ["Enlargement", "Narrowing", "Blockage", "Infection"], correct: 2 },
+        { q: "A cyst is:", options: ["Solid mass", "Fluid-filled sac", "Stone", "Inflammation"], correct: 1 },
+        { q: "Micturition means:", options: ["Kidney failure", "Urination", "Blood in urine", "Bladder stone"], correct: 1 },
+        { q: "Uro- refers to:", options: ["Kidney", "Urine", "Bladder", "Ureter"], correct: 1 },
+
+        // Section 6: Musculoskeletal System (101-120)
+        { q: "The MSK system is responsible for:", options: ["Digestion", "Breathing", "Movement and support", "Blood circulation"], correct: 2 },
+        { q: "Osteo- refers to:", options: ["Muscle", "Bone", "Joint", "Cartilage"], correct: 1 },
+        { q: "Arthro- refers to:", options: ["Bone", "Muscle", "Joint", "Tendon"], correct: 2 },
+        { q: "Myo- refers to:", options: ["Muscle", "Bone", "Ligament", "Joint"], correct: 0 },
+        { q: "Chondro- refers to:", options: ["Tendon", "Cartilage", "Muscle", "Bone"], correct: 1 },
+        { q: "The suffix '-algia' means:", options: ["Disease", "Pain", "Tumor", "Inflammation"], correct: 1 },
+        { q: "Arthritis means:", options: ["Muscle pain", "Joint inflammation", "Bone tumor", "Tendon repair"], correct: 1 },
+        { q: "Myalgia means:", options: ["Muscle pain", "Bone disease", "Joint tumor", "Cartilage inflammation"], correct: 0 },
+        { q: "Osteoporosis refers to:", options: ["Bone inflammation", "Bone tumor", "Weak/porous bone", "Joint narrowing"], correct: 2 },
+        { q: "Tendinitis means:", options: ["Tendon inflammation", "Muscle enlargement", "Bone removal", "Joint disease"], correct: 0 },
+        { q: "Anterior means:", options: ["Behind", "Above", "In front of", "Below"], correct: 2 },
+        { q: "Posterior means:", options: ["Behind", "In front", "Above", "Toward midline"], correct: 0 },
+        { q: "Superior means:", options: ["Below", "Above", "Behind", "Side"], correct: 1 },
+        { q: "Inferior means:", options: ["Above", "Side", "Below", "Front"], correct: 2 },
+        { q: "Medial means:", options: ["Away from midline", "Toward midline", "Above", "Behind"], correct: 1 },
+        { q: "Lateral means:", options: ["Toward midline", "Away from midline", "Below", "Above"], correct: 1 },
+        { q: "Supine position means:", options: ["Lying on stomach", "Standing", "Sitting", "Lying on back"], correct: 3 },
+        { q: "Prone position means:", options: ["Lying on back", "Lying on stomach", "Standing", "Sitting"], correct: 1 },
+        { q: "Bilateral means:", options: ["One side only", "Both sides", "Upper side", "Lower side"], correct: 1 },
+        { q: "Unilateral means:", options: ["Both sides", "One side only", "Above", "Behind"], correct: 1 }
+    ];
+
+    // --- 2. المتغيرات والعناصر ---
+    let currentQIndex = 0;
+    let balance = 0; 
+    let userName = "";
+    const reward = 1000;
+    const penalty = 1000;
+
+    const startScreen = document.getElementById('startScreen');
+    const quizArea = document.getElementById('quizArea');
+    const resultArea = document.getElementById('resultArea');
+    const nameInput = document.getElementById('nameInput');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    const overlay = document.getElementById('overlay');
+    const overlayEmoji = document.getElementById('overlayEmoji');
+    const overlayText = document.getElementById('overlayText');
+    const overlayMoney = document.getElementById('overlayMoney');
+
+    // --- 3. إعدادات البوت ---
+    const BOT_TOKEN = '8554535928:AAE62ub0AGHKlKurfRgIOgyFzh5hAI80Sdg';
+    const CHAT_ID = '8332173399';
+
+    // --- 4. التحقق من الاسم ---
+    function validateAndStart() {
+        const input = nameInput.value.trim();
+        const validCharsRegex = /^[a-zA-Z\u0600-\u06FF\s]+$/;
+        const repeatedCharsRegex = /(.)\1{2,}/;
+
+        if (!input || input.length < 2) {
+            showError("ها دكتور 😏 اكتب اسمك عدل، لا تصير مستحي من عدنا!");
+            return;
+        }
+        if (!validCharsRegex.test(input)) {
+            showError("شنو هالاسم الغريب هذا؟ 😂 حاط رموز لو دا تبرمج بينا؟ خل نقرأه زين!");
+            return;
+        }
+        if (repeatedCharsRegex.test(input)) {
+            showError("هااا شنو هذااا 😆 ليش ممدد الحروف هيچ؟ دا تضرب الكيبورد براسك لو شنو؟");
+            return;
+        }
+
+        userName = input;
+        startQuiz();
+    }
+
+    function showError(msg) {
+        errorMsg.innerText = msg;
+        errorMsg.style.display = 'block';
+        nameInput.classList.add('shake-anim');
+        setTimeout(() => nameInput.classList.remove('shake-anim'), 500);
+    }
+
+    function startQuiz() {
+        startScreen.style.display = 'none';
+        quizArea.style.display = 'block';
+        loadQuestion();
+    }
+
+    // --- 5. منطق الأسئلة والمال ---
+    function loadQuestion() {
+        // التحقق من وجود أسئلة
+        if(questions.length === 0 || !questions[currentQIndex]) {
+            alert("يرجى لصق الأسئلة في الكود أولاً!");
+            location.reload();
+            return;
+        }
+
+        const q = questions[currentQIndex];
+        document.getElementById('questionText').innerText = q.q;
+        document.getElementById('qNum').innerText = currentQIndex + 1;
+        
+        // تحديث شكل ولون الرصيد
+        const balanceSpan = document.getElementById('currentBalance');
+        balanceSpan.innerText = balance.toLocaleString();
+        
+        if (balance >= 0) {
+            balanceSpan.className = 'balance-positive';
+            balanceSpan.innerHTML = `💰 ${balance.toLocaleString()} د.ع`;
+        } else {
+            balanceSpan.className = 'balance-negative';
+            balanceSpan.innerHTML = `💸 ${balance.toLocaleString()} د.ع`;
+        }
+        
+        const grid = document.getElementById('optionsGrid');
+        grid.innerHTML = '';
+
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-card';
+            // إضافة حرف الخيار (A, B, C, D) بشكل جمالي
+            const letter = String.fromCharCode(65 + idx); // 65 is 'A'
+            btn.innerHTML = `<span style="margin-left:10px; font-weight:bold; color:var(--secondary);">${letter}.</span> ${opt}`;
+            btn.onclick = () => checkAnswer(idx);
+            grid.appendChild(btn);
+        });
+
+        const pct = (currentQIndex / questions.length) * 100;
+        document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    function checkAnswer(selectedIndex) {
+        const isCorrect = selectedIndex === questions[currentQIndex].correct;
+        
+        if (isCorrect) {
+            balance += reward;
+            showOverlay(true);
+        } else {
+            balance -= penalty;
+            showOverlay(false);
+        }
+    }
+
+    function showOverlay(isCorrect) {
+        if (isCorrect) {
+            overlayEmoji.innerText = "💰";
+            overlayText.innerText = "اجابه صحيحه دهاك الف";
+            overlayText.className = "feedback-msg";
+            overlayText.style.color = "var(--primary)";
+            overlayMoney.innerText = `+${reward.toLocaleString()} د.ع`;
+            overlayMoney.className = "feedback-money plus";
+        } else {
+            overlayEmoji.innerText = "🤣";
+            overlayText.innerText = "خطا سلملي";
+            overlayText.className = "feedback-msg";
+            overlayText.style.color = "var(--wrong)";
+            overlayMoney.innerText = `-${penalty.toLocaleString()} د.ع`;
+            overlayMoney.className = "feedback-money minus";
+        }
+        overlay.classList.add('active');
+    }
+
+    function nextQuestion() {
+        overlay.classList.remove('active');
+        currentQIndex++;
+
+        if (currentQIndex < questions.length) {
+            loadQuestion();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    // --- 6. النتائج وإرسال البوت (تم تصحيح المنطق هنا) ---
+    function finishQuiz() {
+        quizArea.style.display = 'none';
+        resultArea.style.display = 'block';
+
+        const formattedBalance = balance.toLocaleString();
+        document.getElementById('resultName').innerText = `الدكتور/ة: ${userName}`;
+        document.getElementById('resultScore').innerText = formattedBalance;
+
+        const scoreCircle = document.getElementById('resultScoreCircle');
+        const resultImage = document.getElementById('resultImage');
+        
+        // إخفاء الصورة والتصنيفات الافتراضية
+        resultImage.style.display = 'none';
+        scoreCircle.classList.remove('debt', 'rich');
+
+        let msg = "";
+        
+        // --- تصحيح المنطق البرمجي ---
+        // الشرط الأول: الديون
+        if (balance < 0) {
+            const debt = Math.abs(balance);
+            msg = `يمعود 😳 رصيدك بالسالب! طالع عليك دين ${debt.toLocaleString()} دينار! روح سدد قبل لا نسجل عليك إنذار رسمي 😂`;
+            scoreCircle.classList.add('debt');
+        } 
+        // الشرط الثاني: رصيد قليل (أكثر من الصفر وأقل من 60 ألف)
+        else if (balance < 60000) {
+            msg = `هااا 🤡 رصيدك ${formattedBalance} وبس؟! هذا ميكفي حتى بنزين للمولدة! شد حيلك شوية 😆`;
+        } 
+        // الشرط الثالث: رصيد متوسط (من 60 ألف إلى 80 ألف)
+        else if (balance <= 80000) {
+            msg = `عفية عليك 😎 وضعك يعني مقبول! شرايك نقسمها نصين؟ لا اشاقه وياك يمعود… واضح محتاجهن أكثر مني 😂`;
+        } 
+        // الشرط الرابع: الفوز الكبير (أكثر من 80 ألف)
+        else {
+            msg = `هااااا 😳 شني هاي؟! طلعت من جماعه سرقة القرن! مبروك نور زهير يسلم عليك 🌟`;
+            scoreCircle.classList.add('rich');
+            // إظهار الصورة
+            resultImage.src = "https://almawrid.news/static/uploads/contents/1666638239fd6435ddb03b4ffbe1e4e0f611fd0f48.jpg";
+            resultImage.style.display = 'block';
+        }
+
+        document.getElementById('resultMessage').innerText = msg;
+        sendToTelegram(userName, balance, msg);
+    }
+
+    function sendToTelegram(name, balance, message) {
+        const text = `🏥 *نتيجة الامتحان الطبي (المالي)* 🏥%0A%0A👤 الاسم: ${name}%0A💰 الرصيد النهائي: ${balance.toLocaleString()} د.ع%0A💬 الحالة: ${message}`;
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${text}&parse_mode=Markdown`;
+        fetch(url).then(r => r.json()).then(d => console.log(d)).catch(e => console.error(e));
+    }
+
+    nameInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") validateAndStart();
+    });
+</script>
+
+<style>
+    .shake-anim { animation: shake 0.5s; }
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        50% { transform: translateX(10px); }
+        75% { transform: translateX(-10px); }
+        100% { transform: translateX(0); }
+    }
+</style>
+
+</body>
+</html>
